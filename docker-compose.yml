@@ -1,0 +1,18 @@
+# frontend: the Next.js application. It has no database of its own.
+# Host port: 3000.
+#
+# NEXT_PUBLIC_* values are read at BUILD time (they are inlined into the browser
+# bundle), so they are passed as build args. Override them via environment
+# variables or a .env file. The defaults point at localhost, where the browser
+# reaches the backend services through their host ports.
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_USER_SERVICE_URL: ${FRONTEND_USER_SERVICE_URL:-http://localhost:8091}
+        NEXT_PUBLIC_PRODUCT_SERVICE_URL: ${FRONTEND_PRODUCT_SERVICE_URL:-http://localhost:8082}
+        NEXT_PUBLIC_ORDER_SERVICE_URL: ${FRONTEND_ORDER_SERVICE_URL:-http://localhost:8083}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
