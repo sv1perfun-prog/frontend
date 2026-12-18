@@ -27,5 +27,7 @@ export async function apiFetch<T>(baseUrl: string, path: string, init: RequestIn
     }
     throw new ApiError(response.status, message);
   }
-  return (await response.json()) as T;
+  // Endpoints such as forgot-password answer 202 with an empty body.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }

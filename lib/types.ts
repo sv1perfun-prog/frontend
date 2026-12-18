@@ -22,3 +22,11 @@ export type LoginResponse = {
 
 export const formatPrice = (value: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
+
+export type RegisterRequest = {
+  email: string;
+  password: string;
+  confirmPassword: string;
+  fullName: string;
+  birthDate: string;
+};
