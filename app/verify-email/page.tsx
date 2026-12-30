@@ -2,41 +2,22 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
-import { services } from "@/lib/config";
-
-type Status = "pending" | "ok" | "failed";
+import { Suspense } from "react";
+import { useVerifyEmail } from "@/features/auth/useVerifyEmail";
 
 function VerifyEmail() {
-  const token = useSearchParams().get("token");
-  const [status, setStatus] = useState<Status>(token ? "pending" : "failed");
-  const [message, setMessage] = useState(token ? "" : "The confirmation link is invalid.");
-
-  useEffect(() => {
-    if (!token) return;
-    // The token is single-use; the guard stops React Strict Mode from sending it twice in dev.
-    let cancelled = false;
-    apiFetch(services.user, "/api/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) })
-      .then(() => !cancelled && setStatus("ok"))
-      .catch((e: Error) => {
-        if (cancelled) return;
-        setMessage(e.message);
-        setStatus("failed");
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+  const token = useSearchParams().get("token") || null;
+  const { isSuccess, error } = useVerifyEmail(token);
+  const failure = token === null ? "The confirmation link is invalid." : error?.message;
 
   return (
     <>
       <h1>Email confirmation</h1>
-      {status === "pending" && <p>Confirming your email…</p>}
-      {status === "ok" && <p className="notice ok">Your email is confirmed. You can <Link href="/login">log in</Link> now.</p>}
-      {status === "failed" && (
+      {!isSuccess && !failure && <p>Confirming your email…</p>}
+      {isSuccess && <p className="notice ok">Your email is confirmed. You can <Link href="/login">log in</Link> now.</p>}
+      {failure && (
         <p className="notice error">
-          {message} Log in to get a new confirmation email: <Link href="/login">Log in</Link>.
+          {failure} Log in to get a new confirmation email: <Link href="/login">Log in</Link>.
         </p>
       )}
     </>

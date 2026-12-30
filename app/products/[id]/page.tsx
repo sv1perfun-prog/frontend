@@ -2,46 +2,26 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { getToken } from "@/lib/auth";
-import { apiFetch, ApiError } from "@/lib/api";
-import { services } from "@/lib/config";
-import { formatPrice, type Order, type Product } from "@/lib/types";
+import QueryError from "@/components/QueryError";
+import { loginUrl } from "@/features/auth/redirect";
+import { useAuth } from "@/features/auth/useAuth";
+import { MAX_QUANTITY } from "@/features/cart/store";
+import { useCart } from "@/features/cart/useCart";
+import { useProduct } from "@/features/catalog/queries";
+import { usePlaceOrder } from "@/features/orders/queries";
+import { formatPrice } from "@/lib/format";
 
 export default function ProductPage() {
-  const { id } = useParams<{ id: string }>();
-  const [product, setProduct] = useState<Product | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [ordering, setOrdering] = useState(false);
-  const [notice, setNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const id = Number(useParams<{ id: string }>().id);
+  const { data: product, error, refetch } = useProduct(id);
+  const { status } = useAuth();
+  const cart = useCart();
+  const order = usePlaceOrder();
 
-  useEffect(() => {
-    apiFetch<Product>(services.product, `/api/products/${id}`)
-      .then(setProduct)
-      .catch((e: Error) => setError(e.message));
-  }, [id]);
-
-  const placeOrder = async () => {
-    setOrdering(true);
-    setNotice(null);
-    try {
-      const order = await apiFetch<Order>(services.order, "/api/orders", {
-        method: "POST",
-        body: JSON.stringify({ productId: Number(id) }),
-      });
-      setNotice({ kind: "ok", text: `Order #${order.id} placed.` });
-    } catch (e) {
-      const err = e as ApiError;
-      setNotice({ kind: "error", text: err.status === 401 ? "Please log in to place an order." : err.message });
-    } finally {
-      setOrdering(false);
-    }
-  };
-
-  if (error) return <p className="notice error">{error}</p>;
+  if (!product && error) return <QueryError message={error.message} onRetry={() => refetch()} />;
   if (!product) return <p className="muted">Loading…</p>;
 
-  const loggedIn = typeof window !== "undefined" && getToken() !== null;
+  const inCart = cart.items.find((item) => item.productId === id)?.quantity ?? 0;
 
   return (
     <>
@@ -50,13 +30,31 @@ export default function ProductPage() {
       {product.image && <img src={product.image} alt={product.name} style={{ maxWidth: 420, borderRadius: 8 }} />}
       <p className="price" style={{ fontSize: "1.3rem" }}>{formatPrice(product.price)}</p>
       <p className="muted">{product.description}</p>
-      {notice && <p className={`notice ${notice.kind}`}>{notice.text}</p>}
-      {loggedIn ? (
-        <button type="button" className="button" onClick={placeOrder} disabled={ordering}>
-          {ordering ? "Placing order…" : "Place order"}
+      {order.isSuccess && <p className="notice ok" role="status">Order #{order.data.id} placed.</p>}
+      {order.isError && <p className="notice error" role="alert">{order.error.message}</p>}
+      <div className="actions">
+        <button
+          type="button"
+          className="button"
+          onClick={() => cart.add(id)}
+          disabled={!cart.ready || inCart >= MAX_QUANTITY}
+        >
+          Add to cart
         </button>
-      ) : (
-        <p><Link href="/login">Log in</Link> to place an order.</p>
+        {status === "authenticated" && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => order.mutate(id)}
+            disabled={order.isPending}
+          >
+            {order.isPending ? "Placing order…" : "Order one now"}
+          </button>
+        )}
+      </div>
+      {inCart > 0 && <p role="status">In your cart: {inCart}. <Link href="/cart">Go to cart</Link></p>}
+      {status === "anonymous" && (
+        <p><Link href={loginUrl(`/products/${id}`)}>Log in</Link> to place an order.</p>
       )}
     </>
   );

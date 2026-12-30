@@ -2,7 +2,26 @@
 
 Next.js 16 + TypeScript storefront. It talks to the backend services only over HTTP and sends the Bearer token in the `Authorization` header.
 
-Pages: product list, product details with "Place order", login, registration, and "My orders".
+Pages: product list, product details, cart with checkout, "My orders", profile with password change, login, registration, email confirmation and password reset.
+
+## Structure
+
+| Folder | Content |
+|--------|---------|
+| `app/` | Routes and pages |
+| `features/<domain>/` | Code of one domain: `auth`, `catalog`, `cart`, `orders`, `profile` |
+| `components/` | Shared UI without domain logic, plus the site header |
+| `lib/` | API client, session storage, query client, formatting |
+| `tests/` | Vitest tests |
+
+State rules:
+
+- Server data lives in TanStack Query. Do not copy it into Zustand.
+- Query keys of the logged-in user's data start with `PRIVATE_SCOPE`, so logout clears them.
+- Pages use the cart only through `useCart()`. It is stored in `localStorage` as product IDs and quantities.
+- Forms use React Hook Form with a Zod schema that mirrors the backend validation.
+
+Checkout sends one `POST /api/orders` per unit, because order-service has no quantity or cart yet. It is not atomic: units that were not ordered stay in the cart.
 
 ## Run with Docker
 
@@ -24,3 +43,11 @@ npm run dev
 ```
 
 The defaults in `lib/config.ts` point at `localhost:8091` (user), `8082` (product) and `8083` (order).
+
+## Checks
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+```

@@ -1,42 +1,33 @@
 "use client";
 
-import { useCallback, useState, type FormEvent } from "react";
-import GoogleSignInButton from "@/components/GoogleSignInButton";
-import ResendVerification from "@/components/ResendVerification";
-import { apiFetch } from "@/lib/api";
-import { services } from "@/lib/config";
-import type { RegisterRequest } from "@/lib/types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useCallback, useState } from "react";
+import { useForm } from "react-hook-form";
+import FormField from "@/components/FormField";
+import { register as registerAccount } from "@/features/auth/api";
+import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
+import ResendVerification from "@/features/auth/components/ResendVerification";
+import { registerSchema, type RegisterValues } from "@/features/auth/schemas";
+import { showServerError } from "@/lib/forms";
 
 export default function RegisterPage() {
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
-  const onGoogleError = useCallback((message: string) => setError(message), []);
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "", birthDate: "" },
+  });
+  const onGoogleError = useCallback(
+    (message: string) => setError("root.server", { type: "server", message }),
+    [setError],
+  );
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const body: RegisterRequest = {
-      email: String(form.get("email")),
-      password: String(form.get("password")),
-      confirmPassword: String(form.get("confirmPassword")),
-      fullName: String(form.get("fullName")),
-      birthDate: String(form.get("birthDate")),
-    };
-    if (body.password !== body.confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    setSubmitting(true);
-    setError(null);
+  const submit = async (values: RegisterValues) => {
     try {
-      await apiFetch(services.user, "/api/auth/register", { method: "POST", body: JSON.stringify(body) });
+      await registerAccount(values);
       // The account cannot log in until the email is confirmed, so there is no auto-login.
-      setRegisteredEmail(body.email);
+      setRegisteredEmail(values.email);
     } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSubmitting(false);
+      showServerError(e, setError, ["fullName", "email", "password", "confirmPassword", "birthDate"]);
     }
   };
 
@@ -53,16 +44,34 @@ export default function RegisterPage() {
   return (
     <>
       <h1>Register</h1>
-      <form className="form" onSubmit={submit}>
-        <label>Full name<input name="fullName" required maxLength={255} /></label>
-        <label>Email<input name="email" type="email" required /></label>
-        <label>Password (min 8 characters)<input name="password" type="password" required minLength={8} maxLength={72} /></label>
-        <label>Confirm password<input name="confirmPassword" type="password" required minLength={8} maxLength={72} /></label>
-        <label>Birth date<input name="birthDate" type="date" required /></label>
-        <button className="button" type="submit" disabled={submitting}>Create account</button>
+      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+        <FormField label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
+        <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
+        <FormField
+          label="Password (min 8 characters)"
+          type="password"
+          autoComplete="new-password"
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <FormField
+          label="Confirm password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword")}
+        />
+        <FormField
+          label="Birth date"
+          type="date"
+          autoComplete="bday"
+          error={errors.birthDate?.message}
+          {...register("birthDate")}
+        />
+        <button className="button" type="submit" disabled={isSubmitting}>Create account</button>
       </form>
       <GoogleSignInButton onError={onGoogleError} />
-      {error && <p className="notice error">{error}</p>}
+      {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
     </>
   );
 }
