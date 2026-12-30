@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ButtonLink } from "@/components/Button";
+import ButtonLink from "@/components/ButtonLink";
 import Container from "@/components/Container";
 import Loading from "@/components/Loading";
 import QueryError from "@/components/QueryError";
