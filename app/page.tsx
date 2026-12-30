@@ -1,25 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { apiFetch } from "@/lib/api";
-import { services } from "@/lib/config";
-import { formatPrice, type Product } from "@/lib/types";
+import QueryError from "@/components/QueryError";
+import { useProducts } from "@/features/catalog/queries";
+import { formatPrice } from "@/lib/format";
 
 export default function ProductsPage() {
-  const [products, setProducts] = useState<Product[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    apiFetch<Product[]>(services.product, "/api/products")
-      .then(setProducts)
-      .catch((e: Error) => setError(e.message));
-  }, []);
+  const { data: products, error, refetch } = useProducts();
 
   return (
     <>
       <h1>Products</h1>
-      {error && <p className="notice error">Could not load products: {error}</p>}
+      {error && <QueryError message={`Could not load products: ${error.message}`} onRetry={() => refetch()} />}
       {!products && !error && <p className="muted">Loading…</p>}
       <div className="grid">
         {products?.map((p) => (

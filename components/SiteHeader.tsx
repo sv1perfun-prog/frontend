@@ -2,19 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { AUTH_CHANGED_EVENT, clearToken, getToken } from "@/lib/auth";
+import { useAuth } from "@/features/auth/useAuth";
+import { useCart } from "@/features/cart/useCart";
+import { clearToken } from "@/lib/auth";
 
 export default function SiteHeader() {
   const router = useRouter();
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    const sync = () => setLoggedIn(getToken() !== null);
-    sync();
-    window.addEventListener(AUTH_CHANGED_EVENT, sync);
-    return () => window.removeEventListener(AUTH_CHANGED_EVENT, sync);
-  }, []);
+  const { status } = useAuth();
+  const { count } = useCart();
 
   const logout = () => {
     clearToken();
@@ -26,12 +21,15 @@ export default function SiteHeader() {
       <Link href="/" className="brand">Big Tech</Link>
       <nav>
         <Link href="/">Products</Link>
-        {loggedIn ? (
+        <Link href="/cart">Cart{count > 0 && ` (${count})`}</Link>
+        {status === "authenticated" && (
           <>
             <Link href="/orders">My orders</Link>
+            <Link href="/profile">Profile</Link>
             <button type="button" className="link-button" onClick={logout}>Log out</button>
           </>
-        ) : (
+        )}
+        {status === "anonymous" && (
           <>
             <Link href="/login">Log in</Link>
             <Link href="/register">Register</Link>

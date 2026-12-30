@@ -5,3 +5,6 @@ export const services = {
   product: process.env.NEXT_PUBLIC_PRODUCT_SERVICE_URL ?? "http://localhost:8082",
   order: process.env.NEXT_PUBLIC_ORDER_SERVICE_URL ?? "http://localhost:8083",
 };
+
+// Empty value hides the Google sign-in button.
+export const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";

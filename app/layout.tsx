@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SiteHeader from "@/components/SiteHeader";
+import Providers from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,8 +12,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en">
       <body>
-        <SiteHeader />
-        <main className="container">{children}</main>
+        <Providers>
+          <SiteHeader />
+          <main className="container">{children}</main>
+        </Providers>
       </body>
     </html>
   );
