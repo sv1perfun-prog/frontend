@@ -1,5 +1,5 @@
 import { useId, type ComponentProps } from "react";
-import { fieldError } from "./styles";
+import FieldError from "./FieldError";
 
 type Props = ComponentProps<"input"> & { label: string; error?: string };
 
@@ -9,7 +9,7 @@ export default function FormField({ label, error, ...input }: Props) {
   const errorId = `${id}-error`;
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-[0.95rem] font-medium" htmlFor={id}>{label}</label>
+      <label className="text-label font-medium" htmlFor={id}>{label}</label>
       <input
         {...input}
         id={id}
@@ -17,7 +17,7 @@ export default function FormField({ label, error, ...input }: Props) {
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
       />
-      {error && <span id={errorId} className={fieldError} role="alert">{error}</span>}
+      {error && <FieldError id={errorId} role="alert">{error}</FieldError>}
     </div>
   );
 }

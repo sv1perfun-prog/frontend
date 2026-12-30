@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
-import AuthLayout from "@/components/AuthLayout";
+import Button from "@/components/Button";
+import Form, { FormError } from "@/components/Form";
 import FormField from "@/components/FormField";
 import Notice from "@/components/Notice";
-import { form, primaryButton } from "@/components/styles";
 import { resetPassword } from "@/features/auth/api";
+import PasswordRecoveryLayout from "@/features/auth/components/PasswordRecoveryLayout";
 import { resetPasswordSchema, type ResetPasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
 
@@ -50,7 +51,7 @@ function ResetPasswordForm() {
   return (
     <>
       <h1>Reset password</h1>
-      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
+      <Form onSubmit={handleSubmit(submit)}>
         <FormField
           label="New password (min 8 characters)"
           type="password"
@@ -65,26 +66,21 @@ function ResetPasswordForm() {
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
-        <button className={primaryButton} type="submit" disabled={isSubmitting}>Set new password</button>
-      </form>
-      {errors.root?.server && (
-        <Notice tone="error" role="alert">
-          {errors.root.server.message} <Link href="/forgot-password">Request a new link</Link>
-        </Notice>
-      )}
+        <Button type="submit" disabled={isSubmitting}>Set new password</Button>
+      </Form>
+      <FormError message={errors.root?.server?.message}>
+        {" "}<Link href="/forgot-password">Request a new link</Link>
+      </FormError>
     </>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <AuthLayout
-      title={<>Back to your<br /><em>account</em></>}
-      text="Choose a new password using the link we send to your email."
-    >
+    <PasswordRecoveryLayout>
       <Suspense>
         <ResetPasswordForm />
       </Suspense>
-    </AuthLayout>
+    </PasswordRecoveryLayout>
   );
 }

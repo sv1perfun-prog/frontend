@@ -3,11 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import AuthLayout from "@/components/AuthLayout";
+import Button from "@/components/Button";
+import Form, { FormError } from "@/components/Form";
 import FormField from "@/components/FormField";
-import Notice from "@/components/Notice";
-import { form, primaryButton } from "@/components/styles";
 import { forgotPassword } from "@/features/auth/api";
+import PasswordRecoveryLayout from "@/features/auth/components/PasswordRecoveryLayout";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
 
@@ -39,22 +39,19 @@ function ForgotPasswordForm() {
   return (
     <>
       <h1>Forgot password</h1>
-      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
+      <Form onSubmit={handleSubmit(submit)}>
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-        <button className={primaryButton} type="submit" disabled={isSubmitting}>Send reset link</button>
-      </form>
-      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
+        <Button type="submit" disabled={isSubmitting}>Send reset link</Button>
+      </Form>
+      <FormError message={errors.root?.server?.message} />
     </>
   );
 }
 
 export default function ForgotPasswordPage() {
   return (
-    <AuthLayout
-      title={<>Back to your<br /><em>account</em></>}
-      text="Choose a new password using the link we send to your email."
-    >
+    <PasswordRecoveryLayout>
       <ForgotPasswordForm />
-    </AuthLayout>
+    </PasswordRecoveryLayout>
   );
 }

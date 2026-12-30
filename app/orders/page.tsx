@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import Container from "@/components/Container";
+import Loading from "@/components/Loading";
 import QueryError from "@/components/QueryError";
-import { container, tableHead } from "@/components/styles";
+import TableHead from "@/components/TableHead";
 import RequireAuth from "@/features/auth/components/RequireAuth";
 import { useProductsById } from "@/features/catalog/queries";
 import { useOrders } from "@/features/orders/queries";
@@ -15,18 +17,12 @@ function Orders() {
     <>
       <h1>My <em>orders</em></h1>
       {error && <QueryError message={`Could not load your orders: ${error.message}`} onRetry={() => refetch()} />}
-      {!orders && !error && <p className="text-muted">Loading…</p>}
+      {!orders && !error && <Loading />}
       {orders?.length === 0 && <p className="text-muted">No orders yet.</p>}
       {orders && orders.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full tabular-nums">
-            <thead>
-              <tr>
-                {["Order", "Product", "Placed"].map((title) => (
-                  <th key={title} className={tableHead}>{title}</th>
-                ))}
-              </tr>
-            </thead>
+            <TableHead columns={["Order", "Product", "Placed"]} />
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id} className="border-b border-line">
@@ -49,10 +45,10 @@ function Orders() {
 
 export default function OrdersPage() {
   return (
-    <div className={container}>
+    <Container>
       <RequireAuth action="to see your orders.">
         <Orders />
       </RequireAuth>
-    </div>
+    </Container>
   );
 }

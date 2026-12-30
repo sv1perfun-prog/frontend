@@ -6,9 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
+import Button from "@/components/Button";
+import Form, { FormError } from "@/components/Form";
 import FormField from "@/components/FormField";
 import Notice from "@/components/Notice";
-import { form, primaryButton } from "@/components/styles";
 import { login } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
 import ResendVerification from "@/features/auth/components/ResendVerification";
@@ -51,7 +52,7 @@ function LoginForm() {
       {searchParams.has("expired") && (
         <Notice>Your session has expired. Log in to continue where you left off.</Notice>
       )}
-      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
+      <Form onSubmit={handleSubmit(submit)}>
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <FormField
           label="Password"
@@ -60,11 +61,11 @@ function LoginForm() {
           error={errors.password?.message}
           {...register("password")}
         />
-        <button className={primaryButton} type="submit" disabled={isSubmitting}>Log in</button>
+        <Button type="submit" disabled={isSubmitting}>Log in</Button>
         <Link href="/forgot-password">Forgot password?</Link>
-      </form>
+      </Form>
       <GoogleSignInButton redirectTo={redirectTo} onError={onGoogleError} />
-      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
+      <FormError message={errors.root?.server?.message} />
       {unconfirmedEmail && <ResendVerification email={unconfirmedEmail} />}
     </>
   );

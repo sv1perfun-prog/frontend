@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Button from "@/components/Button";
+import Container from "@/components/Container";
+import FieldError from "@/components/FieldError";
+import Loading from "@/components/Loading";
 import Notice from "@/components/Notice";
-import { container, fieldError, linkButton, primaryButton, tableHead } from "@/components/styles";
+import TableHead from "@/components/TableHead";
 import { loginUrl } from "@/features/auth/redirect";
 import { useAuth } from "@/features/auth/useAuth";
 import { MAX_QUANTITY } from "@/features/cart/store";
@@ -39,7 +43,7 @@ export default function CartPage() {
     : null;
 
   return (
-    <div className={container}>
+    <Container>
       <h1>Cart</h1>
       {result && !isRunning && (
         <>
@@ -56,7 +60,7 @@ export default function CartPage() {
           {result.stoppedBy && <Notice tone="error" role="alert">{result.stoppedBy}</Notice>}
         </>
       )}
-      {!ready && <p className="text-muted">Loading…</p>}
+      {!ready && <Loading />}
       {ready && items.length === 0 && (
         <p className="text-muted">Your cart is empty. <Link href="/">Browse products</Link></p>
       )}
@@ -64,13 +68,10 @@ export default function CartPage() {
         <>
           {/* On narrow screens every row becomes a two-column block. */}
           <table className="w-full tabular-nums">
-            <thead className="hidden md:table-header-group">
-              <tr>
-                {["Product", "Price", "Quantity", "Subtotal", ""].map((title) => (
-                  <th key={title} className={tableHead}>{title}</th>
-                ))}
-              </tr>
-            </thead>
+            <TableHead
+              columns={["Product", "Price", "Quantity", "Subtotal", ""]}
+              className="hidden md:table-header-group"
+            />
             <tbody>
               {lines.map((line) => (
                 <tr
@@ -79,8 +80,8 @@ export default function CartPage() {
                 >
                   <td className={cell}>
                     <Link href={`/products/${line.productId}`}>{line.name}</Link>
-                    {line.missing && <span className={fieldError}> No longer available</span>}
-                    {line.failed && !line.missing && <span className={fieldError}> Could not load the price</span>}
+                    {line.missing && <FieldError> No longer available</FieldError>}
+                    {line.failed && !line.missing && <FieldError> Could not load the price</FieldError>}
                   </td>
                   <td className={`${cell} ${amount} before:content-['Price_']`}>{line.product ? formatPrice(line.product.price) : "—"}</td>
                   <td className={cell}>
@@ -96,39 +97,33 @@ export default function CartPage() {
                   </td>
                   <td className={`${cell} ${amount} before:content-['Subtotal_']`}>{line.product ? formatPrice(line.product.price * line.quantity) : "—"}</td>
                   <td className="col-start-2 text-right md:py-4.5">
-                    <button
-                      type="button"
-                      className={linkButton}
+                    <Button
+                      variant="link"
                       aria-label={`Remove ${line.name}`}
                       disabled={isRunning}
                       onClick={() => remove(line.productId)}
                     >
                       Remove
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="my-6.5 text-right text-[1.15rem]">
-            Total: <strong className="ml-2.5 text-[1.6rem] text-accent">{total === null ? "—" : formatPrice(total)}</strong>
+          <p className="my-6.5 text-right text-price">
+            Total: <strong className="ml-2.5 text-total text-accent">{total === null ? "—" : formatPrice(total)}</strong>
           </p>
           {status === "anonymous" ? (
             <p><Link href={loginUrl("/cart")}>Log in</Link> to place the order. Your cart will be kept.</p>
           ) : (
             <div className="flex justify-end">
-              <button
-                type="button"
-                className={`${primaryButton} w-full md:w-auto`}
-                onClick={start}
-                disabled={isRunning || status === "loading"}
-              >
+              <Button className="w-full md:w-auto" onClick={start} disabled={isRunning || status === "loading"}>
                 {isRunning ? `Placing orders… ${count} left` : "Place order"}
-              </button>
+              </Button>
             </div>
           )}
         </>
       )}
-    </div>
+    </Container>
   );
 }

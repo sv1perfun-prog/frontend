@@ -4,9 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
+import Button from "@/components/Button";
+import Form, { FormError } from "@/components/Form";
 import FormField from "@/components/FormField";
-import Notice from "@/components/Notice";
-import { form, primaryButton } from "@/components/styles";
 import { register as registerAccount } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
 import ResendVerification from "@/features/auth/components/ResendVerification";
@@ -47,7 +47,7 @@ function RegisterForm() {
   return (
     <>
       <h1>Register</h1>
-      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
+      <Form onSubmit={handleSubmit(submit)}>
         <FormField label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <FormField
@@ -71,10 +71,10 @@ function RegisterForm() {
           error={errors.birthDate?.message}
           {...register("birthDate")}
         />
-        <button className={primaryButton} type="submit" disabled={isSubmitting}>Create account</button>
-      </form>
+        <Button type="submit" disabled={isSubmitting}>Create account</Button>
+      </Form>
       <GoogleSignInButton onError={onGoogleError} />
-      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
+      <FormError message={errors.root?.server?.message} />
     </>
   );
 }
