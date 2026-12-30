@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
+import AuthLayout from "@/components/AuthLayout";
 import { useVerifyEmail } from "@/features/auth/useVerifyEmail";
 
 function VerifyEmail() {
@@ -26,8 +27,13 @@ function VerifyEmail() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense>
-      <VerifyEmail />
-    </Suspense>
+    <AuthLayout
+      title={<>Welcome to<br /><em>Big Tech</em></>}
+      text="Confirm your email to activate your account."
+    >
+      <Suspense>
+        <VerifyEmail />
+      </Suspense>
+    </AuthLayout>
   );
 }

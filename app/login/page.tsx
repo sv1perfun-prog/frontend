@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
 import { login } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
@@ -69,8 +70,13 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense>
-      <LoginForm />
-    </Suspense>
+    <AuthLayout
+      title={<>Your orders,<br /><em>in one place</em></>}
+      text="Log in to place orders, see what you have bought and manage your profile."
+    >
+      <Suspense>
+        <LoginForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

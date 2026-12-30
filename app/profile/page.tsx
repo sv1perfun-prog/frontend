@@ -12,25 +12,31 @@ function Profile() {
   return (
     <>
       <h1>Profile</h1>
-      {error && <QueryError message={`Could not load your profile: ${error.message}`} onRetry={() => refetch()} />}
-      {!profile && !error && <p className="muted">Loading…</p>}
-      {profile && (
-        <dl className="details">
-          <dt>Full name</dt><dd>{profile.fullName}</dd>
-          <dt>Email</dt><dd>{profile.email}</dd>
-          <dt>Birth date</dt><dd>{profile.birthDate ? formatCalendarDate(profile.birthDate) : "Not set"}</dd>
-          <dt>Member since</dt><dd>{new Date(profile.registeredAt).toLocaleDateString(undefined, { dateStyle: "long" })}</dd>
-        </dl>
-      )}
-      <ChangePasswordForm />
+      <div className="profile">
+        <div>
+          {error && <QueryError message={`Could not load your profile: ${error.message}`} onRetry={() => refetch()} />}
+          {!profile && !error && <p className="muted">Loading…</p>}
+          {profile && (
+            <dl className="details">
+              <dt>Full name</dt><dd>{profile.fullName}</dd>
+              <dt>Email</dt><dd>{profile.email}</dd>
+              <dt>Birth date</dt><dd>{profile.birthDate ? formatCalendarDate(profile.birthDate) : "Not set"}</dd>
+              <dt>Member since</dt><dd>{new Date(profile.registeredAt).toLocaleDateString(undefined, { dateStyle: "long" })}</dd>
+            </dl>
+          )}
+        </div>
+        <ChangePasswordForm />
+      </div>
     </>
   );
 }
 
 export default function ProfilePage() {
   return (
-    <RequireAuth action="to see your profile.">
-      <Profile />
-    </RequireAuth>
+    <div className="container">
+      <RequireAuth action="to see your profile.">
+        <Profile />
+      </RequireAuth>
+    </div>
   );
 }

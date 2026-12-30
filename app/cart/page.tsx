@@ -33,7 +33,7 @@ export default function CartPage() {
     : null;
 
   return (
-    <>
+    <div className="container">
       <h1>Cart</h1>
       {result && !isRunning && (
         <>
@@ -56,7 +56,7 @@ export default function CartPage() {
       )}
       {items.length > 0 && (
         <>
-          <table>
+          <table className="cart-table">
             <thead>
               <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Subtotal</th><th></th></tr>
             </thead>
@@ -99,12 +99,14 @@ export default function CartPage() {
           {status === "anonymous" ? (
             <p><Link href={loginUrl("/cart")}>Log in</Link> to place the order. Your cart will be kept.</p>
           ) : (
-            <button type="button" className="button" onClick={start} disabled={isRunning || status === "loading"}>
-              {isRunning ? `Placing orders… ${count} left` : "Place order"}
-            </button>
+            <div className="cart-actions">
+              <button type="button" className="button" onClick={start} disabled={isRunning || status === "loading"}>
+                {isRunning ? `Placing orders… ${count} left` : "Place order"}
+              </button>
+            </div>
           )}
         </>
       )}
-    </>
+    </div>
   );
 }

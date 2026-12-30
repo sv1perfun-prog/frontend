@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
 import { resetPassword } from "@/features/auth/api";
 import { resetPasswordSchema, type ResetPasswordValues } from "@/features/auth/schemas";
@@ -75,8 +76,13 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense>
-      <ResetPasswordForm />
-    </Suspense>
+    <AuthLayout
+      title={<>Back to your<br /><em>account</em></>}
+      text="Choose a new password using the link we send to your email."
+    >
+      <Suspense>
+        <ResetPasswordForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

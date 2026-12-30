@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
 import { register as registerAccount } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
@@ -10,7 +11,7 @@ import ResendVerification from "@/features/auth/components/ResendVerification";
 import { registerSchema, type RegisterValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
 
-export default function RegisterPage() {
+function RegisterForm() {
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -73,5 +74,16 @@ export default function RegisterPage() {
       <GoogleSignInButton onError={onGoogleError} />
       {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
     </>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <AuthLayout
+      title={<>Create your<br /><em>account</em></>}
+      text="You need an account to place orders. We will send you a link to confirm your email."
+    >
+      <RegisterForm />
+    </AuthLayout>
   );
 }

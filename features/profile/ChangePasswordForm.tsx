@@ -28,7 +28,7 @@ export default function ChangePasswordForm() {
   };
 
   return (
-    <>
+    <section>
       <h2>Change password</h2>
       <p className="muted">
         Signed up with Google and have no password yet? <Link href="/forgot-password">Set one by email</Link>.
@@ -59,6 +59,6 @@ export default function ChangePasswordForm() {
       </form>
       {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
       {changed && <p className="notice ok" role="status">Your password has been changed.</p>}
-    </>
+    </section>
   );
 }

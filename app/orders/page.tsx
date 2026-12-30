@@ -12,29 +12,31 @@ function Orders() {
 
   return (
     <>
-      <h1>My orders</h1>
+      <h1>My <em>orders</em></h1>
       {error && <QueryError message={`Could not load your orders: ${error.message}`} onRetry={() => refetch()} />}
       {!orders && !error && <p className="muted">Loading…</p>}
       {orders?.length === 0 && <p className="muted">No orders yet.</p>}
       {orders && orders.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Product</th><th>Placed</th></tr>
-          </thead>
-          <tbody>
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>
-                  <Link href={`/products/${order.productId}`}>
-                    {products.get(order.productId)?.data?.name ?? `Product ${order.productId}`}
-                  </Link>
-                </td>
-                <td>{new Date(order.createdAt).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Order</th><th>Product</th><th>Placed</th></tr>
+            </thead>
+            <tbody>
+              {orders.map((order) => (
+                <tr key={order.id}>
+                  <td>#{order.id}</td>
+                  <td>
+                    <Link href={`/products/${order.productId}`}>
+                      {products.get(order.productId)?.data?.name ?? `Product ${order.productId}`}
+                    </Link>
+                  </td>
+                  <td>{new Date(order.createdAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );
@@ -42,8 +44,10 @@ function Orders() {
 
 export default function OrdersPage() {
   return (
-    <RequireAuth action="to see your orders.">
-      <Orders />
-    </RequireAuth>
+    <div className="container">
+      <RequireAuth action="to see your orders.">
+        <Orders />
+      </RequireAuth>
+    </div>
   );
 }

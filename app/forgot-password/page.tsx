@@ -3,12 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
 import { forgotPassword } from "@/features/auth/api";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ForgotPasswordValues>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -42,5 +43,16 @@ export default function ForgotPasswordPage() {
       </form>
       {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
     </>
+  );
+}
+
+export default function ForgotPasswordPage() {
+  return (
+    <AuthLayout
+      title={<>Back to your<br /><em>account</em></>}
+      text="Choose a new password using the link we send to your email."
+    >
+      <ForgotPasswordForm />
+    </AuthLayout>
   );
 }

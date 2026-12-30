@@ -18,44 +18,53 @@ export default function ProductPage() {
   const cart = useCart();
   const order = usePlaceOrder();
 
-  if (!product && error) return <QueryError message={error.message} onRetry={() => refetch()} />;
-  if (!product) return <p className="muted">Loading…</p>;
+  if (!product) {
+    return (
+      <div className="container">
+        {error ? <QueryError message={error.message} onRetry={() => refetch()} /> : <p className="muted">Loading…</p>}
+      </div>
+    );
+  }
 
   const inCart = cart.items.find((item) => item.productId === id)?.quantity ?? 0;
 
   return (
-    <>
-      <p><Link href="/">← All products</Link></p>
-      <h1>{product.name}</h1>
-      {product.image && <img src={product.image} alt={product.name} style={{ maxWidth: 420, borderRadius: 8 }} />}
-      <p className="price" style={{ fontSize: "1.3rem" }}>{formatPrice(product.price)}</p>
-      <p className="muted">{product.description}</p>
-      {order.isSuccess && <p className="notice ok" role="status">Order #{order.data.id} placed.</p>}
-      {order.isError && <p className="notice error" role="alert">{order.error.message}</p>}
-      <div className="actions">
-        <button
-          type="button"
-          className="button"
-          onClick={() => cart.add(id)}
-          disabled={!cart.ready || inCart >= MAX_QUANTITY}
-        >
-          Add to cart
-        </button>
-        {status === "authenticated" && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => order.mutate(id)}
-            disabled={order.isPending}
-          >
-            {order.isPending ? "Placing order…" : "Order one now"}
-          </button>
-        )}
+    <div className="container">
+      <Link href="/">← All products</Link>
+      <div className="product">
+        {product.image && <img src={product.image} alt={product.name} />}
+        <div>
+          <h1>{product.name}</h1>
+          <p className="muted">{product.description}</p>
+          <p className="price">{formatPrice(product.price)}</p>
+          {order.isSuccess && <p className="notice ok" role="status">Order #{order.data.id} placed.</p>}
+          {order.isError && <p className="notice error" role="alert">{order.error.message}</p>}
+          <div className="actions">
+            <button
+              type="button"
+              className="button"
+              onClick={() => cart.add(id)}
+              disabled={!cart.ready || inCart >= MAX_QUANTITY}
+            >
+              Add to cart
+            </button>
+            {status === "authenticated" && (
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => order.mutate(id)}
+                disabled={order.isPending}
+              >
+                {order.isPending ? "Placing order…" : "Order one now"}
+              </button>
+            )}
+          </div>
+          {inCart > 0 && <p role="status">In your cart: {inCart}. <Link href="/cart">Go to cart</Link></p>}
+          {status === "anonymous" && (
+            <p><Link href={loginUrl(`/products/${id}`)}>Log in</Link> to place an order.</p>
+          )}
+        </div>
       </div>
-      {inCart > 0 && <p role="status">In your cart: {inCart}. <Link href="/cart">Go to cart</Link></p>}
-      {status === "anonymous" && (
-        <p><Link href={loginUrl(`/products/${id}`)}>Log in</Link> to place an order.</p>
-      )}
-    </>
+    </div>
   );
 }
