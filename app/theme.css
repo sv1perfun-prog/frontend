@@ -1,0 +1,105 @@
+/* Tailwind configuration: the fonts and design values of the application. */
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/dm-sans-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/dm-sans-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dm-serif-display-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dm-serif-display-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dm-serif-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/dm-serif-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --color-page: #fbfbfd;
+  --color-surface: #ffffff;
+  --color-ink: #22312d;
+  --color-muted: #5f6d68;
+  --color-line: #dde4e1;
+  --color-control: #7d8f89;
+
+  --color-accent: #0e7862;
+  --color-accent-hover: #0a5f4e;
+  --color-accent-soft: #e4f1ed;
+  --color-on-accent: #e6f2ee;
+  --color-ok: #0b5f4e;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbeae8;
+
+  /* Headings on dark backgrounds and dividers. Too light for text on white. */
+  --color-gold: #e8c088;
+  --color-night: #081626;
+  --color-night-soft: #0d2f33;
+  --color-on-night: #dbe4e6;
+
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "DM Serif Display", Georgia, serif;
+
+  --text-base--line-height: 1.55;
+  --text-small: 0.9rem;
+  --text-label: 0.95rem;
+  --text-card-title: 1.08rem;
+  --text-price: 1.15rem;
+  --text-total: 1.6rem;
+  --text-price-large: 1.7rem;
+  --text-section-title: 1.75rem;
+  --text-brand: 1.8rem;
+  --text-page-title: clamp(2rem, 4vw, 2.6rem);
+  --text-aside-title: clamp(2rem, 4vw, 3rem);
+  --text-hero-title: clamp(2.3rem, 5vw, 3.5rem);
+  --leading-title: 1.15;
+  --leading-button: 1.4;
+  --leading-body: 1.55;
+
+  --container-page: 1200px;
+  --container-hero-text: 42ch;
+  --container-aside-text: 38ch;
+  --spacing-header: 80px;
+  --radius-photo: 3px;
+  --shadow-card: 0 8px 18px rgb(8 22 38 / 14%);
+  --shadow-photo: 0 12px 28px rgb(8 22 38 / 16%);
+}

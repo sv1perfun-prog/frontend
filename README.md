@@ -14,6 +14,8 @@ Pages: product list, product details, cart with checkout, "My orders", profile w
 | `lib/` | API client, session storage, query client, formatting |
 | `tests/` | Vitest tests |
 
+Styles use Tailwind CSS. The colors, fonts and sizes of the design are defined in the Tailwind configuration, `@theme` in `app/theme.css`; use them (`bg-accent`, `text-muted`) instead of raw values. Repeated markup is a component (`Button`, `Notice`, `DetailList`), not a copied set of classes.
+
 State rules:
 
 - Server data lives in TanStack Query. Do not copy it into Zustand.

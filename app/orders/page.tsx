@@ -1,49 +1,13 @@
-"use client";
-
-import Link from "next/link";
-import QueryError from "@/components/QueryError";
+import Container from "@/components/Container";
 import RequireAuth from "@/features/auth/components/RequireAuth";
-import { useProductsById } from "@/features/catalog/queries";
-import { useOrders } from "@/features/orders/queries";
-
-function Orders() {
-  const { data: orders, error, refetch } = useOrders();
-  const products = useProductsById(orders?.map((order) => order.productId) ?? []);
-
-  return (
-    <>
-      <h1>My orders</h1>
-      {error && <QueryError message={`Could not load your orders: ${error.message}`} onRetry={() => refetch()} />}
-      {!orders && !error && <p className="muted">Loading…</p>}
-      {orders?.length === 0 && <p className="muted">No orders yet.</p>}
-      {orders && orders.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Order</th><th>Product</th><th>Placed</th></tr>
-          </thead>
-          <tbody>
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>
-                  <Link href={`/products/${order.productId}`}>
-                    {products.get(order.productId)?.data?.name ?? `Product ${order.productId}`}
-                  </Link>
-                </td>
-                <td>{new Date(order.createdAt).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </>
-  );
-}
+import OrderList from "@/features/orders/components/OrderList";
 
 export default function OrdersPage() {
   return (
-    <RequireAuth action="to see your orders.">
-      <Orders />
-    </RequireAuth>
+    <Container>
+      <RequireAuth action="to see your orders.">
+        <OrderList />
+      </RequireAuth>
+    </Container>
   );
 }
