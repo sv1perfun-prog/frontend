@@ -10,9 +10,11 @@ Pages: product list, product details, cart with checkout, "My orders", profile w
 |--------|---------|
 | `app/` | Routes and pages |
 | `features/<domain>/` | Code of one domain: `auth`, `catalog`, `cart`, `orders`, `profile` |
-| `components/` | Shared UI without domain logic, plus the site header |
+| `components/` | Shared UI without domain logic, plus the site header. `styles.ts` holds the Tailwind classes used in several places |
 | `lib/` | API client, session storage, query client, formatting |
 | `tests/` | Vitest tests |
+
+Styles use Tailwind CSS. The colors, fonts and sizes of the design are defined in `@theme` in `app/globals.css`; use them (`bg-accent`, `text-muted`) instead of raw values.
 
 State rules:
 

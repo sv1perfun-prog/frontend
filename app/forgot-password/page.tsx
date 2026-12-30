@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
+import Notice from "@/components/Notice";
+import { form, primaryButton } from "@/components/styles";
 import { forgotPassword } from "@/features/auth/api";
 import { forgotPasswordSchema, type ForgotPasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
@@ -37,11 +39,11 @@ function ForgotPasswordForm() {
   return (
     <>
       <h1>Forgot password</h1>
-      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
-        <button className="button" type="submit" disabled={isSubmitting}>Send reset link</button>
+        <button className={primaryButton} type="submit" disabled={isSubmitting}>Send reset link</button>
       </form>
-      {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
+      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
     </>
   );
 }

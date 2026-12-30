@@ -7,6 +7,8 @@ import { Suspense, useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
+import Notice from "@/components/Notice";
+import { form, primaryButton } from "@/components/styles";
 import { login } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
 import ResendVerification from "@/features/auth/components/ResendVerification";
@@ -47,9 +49,9 @@ function LoginForm() {
     <>
       <h1>Log in</h1>
       {searchParams.has("expired") && (
-        <p className="notice">Your session has expired. Log in to continue where you left off.</p>
+        <Notice>Your session has expired. Log in to continue where you left off.</Notice>
       )}
-      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <FormField
           label="Password"
@@ -58,11 +60,11 @@ function LoginForm() {
           error={errors.password?.message}
           {...register("password")}
         />
-        <button className="button" type="submit" disabled={isSubmitting}>Log in</button>
+        <button className={primaryButton} type="submit" disabled={isSubmitting}>Log in</button>
         <Link href="/forgot-password">Forgot password?</Link>
       </form>
       <GoogleSignInButton redirectTo={redirectTo} onError={onGoogleError} />
-      {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
+      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
       {unconfirmedEmail && <ResendVerification email={unconfirmedEmail} />}
     </>
   );

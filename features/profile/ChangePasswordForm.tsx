@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import FormField from "@/components/FormField";
+import Notice from "@/components/Notice";
+import { form, primaryButton } from "@/components/styles";
 import { changePassword } from "@/features/auth/api";
 import { changePasswordSchema, type ChangePasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
@@ -30,10 +32,10 @@ export default function ChangePasswordForm() {
   return (
     <section>
       <h2>Change password</h2>
-      <p className="muted">
+      <p className="my-4 text-muted">
         Signed up with Google and have no password yet? <Link href="/forgot-password">Set one by email</Link>.
       </p>
-      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
         <FormField
           label="Current password"
           type="password"
@@ -55,10 +57,10 @@ export default function ChangePasswordForm() {
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
-        <button className="button" type="submit" disabled={isSubmitting}>Change password</button>
+        <button className={primaryButton} type="submit" disabled={isSubmitting}>Change password</button>
       </form>
-      {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
-      {changed && <p className="notice ok" role="status">Your password has been changed.</p>}
+      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
+      {changed && <Notice tone="ok" role="status">Your password has been changed.</Notice>}
     </section>
   );
 }

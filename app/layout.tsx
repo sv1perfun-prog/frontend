@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
-      <body>
+      <body className="min-h-screen bg-page font-sans leading-[1.55] text-ink">
         <Providers>
           <SiteHeader />
           <main>{children}</main>

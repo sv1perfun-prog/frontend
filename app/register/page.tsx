@@ -5,6 +5,8 @@ import { useCallback, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
+import Notice from "@/components/Notice";
+import { form, primaryButton } from "@/components/styles";
 import { register as registerAccount } from "@/features/auth/api";
 import GoogleSignInButton from "@/features/auth/components/GoogleSignInButton";
 import ResendVerification from "@/features/auth/components/ResendVerification";
@@ -45,7 +47,7 @@ function RegisterForm() {
   return (
     <>
       <h1>Register</h1>
-      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
         <FormField label="Full name" autoComplete="name" error={errors.fullName?.message} {...register("fullName")} />
         <FormField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
         <FormField
@@ -69,10 +71,10 @@ function RegisterForm() {
           error={errors.birthDate?.message}
           {...register("birthDate")}
         />
-        <button className="button" type="submit" disabled={isSubmitting}>Create account</button>
+        <button className={primaryButton} type="submit" disabled={isSubmitting}>Create account</button>
       </form>
       <GoogleSignInButton onError={onGoogleError} />
-      {errors.root?.server && <p className="notice error" role="alert">{errors.root.server.message}</p>}
+      {errors.root?.server && <Notice tone="error" role="alert">{errors.root.server.message}</Notice>}
     </>
   );
 }

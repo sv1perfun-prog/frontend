@@ -7,6 +7,8 @@ import { Suspense, useState } from "react";
 import { useForm } from "react-hook-form";
 import AuthLayout from "@/components/AuthLayout";
 import FormField from "@/components/FormField";
+import Notice from "@/components/Notice";
+import { form, primaryButton } from "@/components/styles";
 import { resetPassword } from "@/features/auth/api";
 import { resetPasswordSchema, type ResetPasswordValues } from "@/features/auth/schemas";
 import { showServerError } from "@/lib/forms";
@@ -23,7 +25,7 @@ function ResetPasswordForm() {
     return (
       <>
         <h1>Reset password</h1>
-        <p className="notice error">The reset link is invalid. <Link href="/forgot-password">Request a new one</Link>.</p>
+        <Notice tone="error">The reset link is invalid. <Link href="/forgot-password">Request a new one</Link>.</Notice>
       </>
     );
   }
@@ -48,7 +50,7 @@ function ResetPasswordForm() {
   return (
     <>
       <h1>Reset password</h1>
-      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+      <form className={form} onSubmit={handleSubmit(submit)} noValidate>
         <FormField
           label="New password (min 8 characters)"
           type="password"
@@ -63,12 +65,12 @@ function ResetPasswordForm() {
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
-        <button className="button" type="submit" disabled={isSubmitting}>Set new password</button>
+        <button className={primaryButton} type="submit" disabled={isSubmitting}>Set new password</button>
       </form>
       {errors.root?.server && (
-        <p className="notice error" role="alert">
+        <Notice tone="error" role="alert">
           {errors.root.server.message} <Link href="/forgot-password">Request a new link</Link>
-        </p>
+        </Notice>
       )}
     </>
   );

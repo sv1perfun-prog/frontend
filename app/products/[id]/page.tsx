@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import Notice from "@/components/Notice";
 import QueryError from "@/components/QueryError";
+import { container, price, primaryButton, secondaryButton } from "@/components/styles";
 import { loginUrl } from "@/features/auth/redirect";
 import { useAuth } from "@/features/auth/useAuth";
 import { MAX_QUANTITY } from "@/features/cart/store";
@@ -20,8 +22,8 @@ export default function ProductPage() {
 
   if (!product) {
     return (
-      <div className="container">
-        {error ? <QueryError message={error.message} onRetry={() => refetch()} /> : <p className="muted">Loading…</p>}
+      <div className={container}>
+        {error ? <QueryError message={error.message} onRetry={() => refetch()} /> : <p className="text-muted">Loading…</p>}
       </div>
     );
   }
@@ -29,20 +31,26 @@ export default function ProductPage() {
   const inCart = cart.items.find((item) => item.productId === id)?.quantity ?? 0;
 
   return (
-    <div className="container">
+    <div className={container}>
       <Link href="/">← All products</Link>
-      <div className="product">
-        {product.image && <img src={product.image} alt={product.name} />}
+      <div className={`mt-6 grid items-center gap-7.5 md:gap-16 ${product.image ? "md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""}`}>
+        {product.image && (
+          <img
+            src={product.image}
+            alt={product.name}
+            className="aspect-square w-full rounded-[3px] object-cover shadow-photo"
+          />
+        )}
         <div>
-          <h1>{product.name}</h1>
-          <p className="muted">{product.description}</p>
-          <p className="price">{formatPrice(product.price)}</p>
-          {order.isSuccess && <p className="notice ok" role="status">Order #{order.data.id} placed.</p>}
-          {order.isError && <p className="notice error" role="alert">{order.error.message}</p>}
-          <div className="actions">
+          <h1 className="mb-4">{product.name}</h1>
+          <p className="text-muted">{product.description}</p>
+          <p className={`${price} my-5.5 pt-4.5 text-[1.7rem]`}>{formatPrice(product.price)}</p>
+          {order.isSuccess && <Notice tone="ok" role="status">Order #{order.data.id} placed.</Notice>}
+          {order.isError && <Notice tone="error" role="alert">{order.error.message}</Notice>}
+          <div className="flex flex-wrap gap-3.5">
             <button
               type="button"
-              className="button"
+              className={primaryButton}
               onClick={() => cart.add(id)}
               disabled={!cart.ready || inCart >= MAX_QUANTITY}
             >
@@ -51,7 +59,7 @@ export default function ProductPage() {
             {status === "authenticated" && (
               <button
                 type="button"
-                className="button secondary"
+                className={secondaryButton}
                 onClick={() => order.mutate(id)}
                 disabled={order.isPending}
               >
@@ -59,9 +67,9 @@ export default function ProductPage() {
               </button>
             )}
           </div>
-          {inCart > 0 && <p role="status">In your cart: {inCart}. <Link href="/cart">Go to cart</Link></p>}
+          {inCart > 0 && <p role="status" className="my-4">In your cart: {inCart}. <Link href="/cart">Go to cart</Link></p>}
           {status === "anonymous" && (
-            <p><Link href={loginUrl(`/products/${id}`)}>Log in</Link> to place an order.</p>
+            <p className="my-4"><Link href={loginUrl(`/products/${id}`)}>Log in</Link> to place an order.</p>
           )}
         </div>
       </div>

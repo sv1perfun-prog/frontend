@@ -63,5 +63,5 @@ export default function GoogleSignInButton({ redirectTo = "/", onError }: Props)
   }, [router, redirectTo, onError]);
 
   if (!googleClientId) return null;
-  return <div ref={container} className="google-button" />;
+  return <div ref={container} className="mt-4.5 max-w-105" />;
 }

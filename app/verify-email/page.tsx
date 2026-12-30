@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import AuthLayout from "@/components/AuthLayout";
+import Notice from "@/components/Notice";
 import { useVerifyEmail } from "@/features/auth/useVerifyEmail";
 
 function VerifyEmail() {
@@ -15,11 +16,11 @@ function VerifyEmail() {
     <>
       <h1>Email confirmation</h1>
       {!isSuccess && !failure && <p>Confirming your email…</p>}
-      {isSuccess && <p className="notice ok">Your email is confirmed. You can <Link href="/login">log in</Link> now.</p>}
+      {isSuccess && <Notice tone="ok">Your email is confirmed. You can <Link href="/login">log in</Link> now.</Notice>}
       {failure && (
-        <p className="notice error">
+        <Notice tone="error">
           {failure} Log in to get a new confirmation email: <Link href="/login">Log in</Link>.
-        </p>
+        </Notice>
       )}
     </>
   );
