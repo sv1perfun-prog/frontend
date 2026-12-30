@@ -2,10 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { apiFetch } from "@/lib/api";
 import { saveToken } from "@/lib/auth";
-import { googleClientId, services } from "@/lib/config";
-import type { LoginResponse } from "@/lib/types";
+import { googleClientId } from "@/lib/config";
+import { loginWithGoogle } from "../api";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 
@@ -20,10 +19,10 @@ declare global {
   }
 }
 
-type Props = { onError: (message: string) => void };
+type Props = { redirectTo?: string; onError: (message: string) => void };
 
 /** Renders the Google button and exchanges the returned ID token for an access token. */
-export default function GoogleSignInButton({ onError }: Props) {
+export default function GoogleSignInButton({ redirectTo = "/", onError }: Props) {
   const router = useRouter();
   const container = useRef<HTMLDivElement>(null);
 
@@ -37,12 +36,9 @@ export default function GoogleSignInButton({ onError }: Props) {
         client_id: googleClientId,
         callback: async ({ credential }) => {
           try {
-            const result = await apiFetch<LoginResponse>(services.user, "/api/auth/google", {
-              method: "POST",
-              body: JSON.stringify({ idToken: credential }),
-            });
-            saveToken(result.accessToken);
-            router.push("/");
+            const result = await loginWithGoogle(credential);
+            saveToken(result.accessToken, result.expiresAt);
+            router.push(redirectTo);
           } catch (e) {
             onError((e as Error).message);
           }
@@ -64,7 +60,7 @@ export default function GoogleSignInButton({ onError }: Props) {
     }
     script.addEventListener("load", render);
     return () => script.removeEventListener("load", render);
-  }, [router, onError]);
+  }, [router, redirectTo, onError]);
 
   if (!googleClientId) return null;
   return <div ref={container} className="google-button" />;

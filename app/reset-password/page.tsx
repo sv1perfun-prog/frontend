@@ -1,39 +1,22 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useState, type FormEvent } from "react";
-import { apiFetch } from "@/lib/api";
-import { services } from "@/lib/config";
+import { Suspense, useState } from "react";
+import { useForm } from "react-hook-form";
+import FormField from "@/components/FormField";
+import { resetPassword } from "@/features/auth/api";
+import { resetPasswordSchema, type ResetPasswordValues } from "@/features/auth/schemas";
+import { showServerError } from "@/lib/forms";
 
 function ResetPasswordForm() {
   const token = useSearchParams().get("token");
-  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const password = String(form.get("password"));
-    if (password !== String(form.get("confirmPassword"))) {
-      setError("Passwords do not match.");
-      return;
-    }
-    setSubmitting(true);
-    setError(null);
-    try {
-      await apiFetch(services.user, "/api/auth/reset-password", {
-        method: "POST",
-        body: JSON.stringify({ token, newPassword: password, confirmPassword: password }),
-      });
-      setDone(true);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<ResetPasswordValues>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: { newPassword: "", confirmPassword: "" },
+  });
 
   if (!token) {
     return (
@@ -51,15 +34,41 @@ function ResetPasswordForm() {
       </>
     );
   }
+
+  const submit = async (values: ResetPasswordValues) => {
+    try {
+      await resetPassword({ token, ...values });
+      setDone(true);
+    } catch (e) {
+      showServerError(e, setError, ["newPassword", "confirmPassword"]);
+    }
+  };
+
   return (
     <>
       <h1>Reset password</h1>
-      <form className="form" onSubmit={submit}>
-        <label>New password (min 8 characters)<input name="password" type="password" required minLength={8} maxLength={72} /></label>
-        <label>Confirm new password<input name="confirmPassword" type="password" required minLength={8} maxLength={72} /></label>
-        <button className="button" type="submit" disabled={submitting}>Set new password</button>
+      <form className="form" onSubmit={handleSubmit(submit)} noValidate>
+        <FormField
+          label="New password (min 8 characters)"
+          type="password"
+          autoComplete="new-password"
+          error={errors.newPassword?.message}
+          {...register("newPassword")}
+        />
+        <FormField
+          label="Confirm new password"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword")}
+        />
+        <button className="button" type="submit" disabled={isSubmitting}>Set new password</button>
       </form>
-      {error && <p className="notice error">{error} <Link href="/forgot-password">Request a new link</Link></p>}
+      {errors.root?.server && (
+        <p className="notice error" role="alert">
+          {errors.root.server.message} <Link href="/forgot-password">Request a new link</Link>
+        </p>
+      )}
     </>
   );
 }
